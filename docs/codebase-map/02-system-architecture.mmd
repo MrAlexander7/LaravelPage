@@ -1,0 +1,54 @@
+flowchart TB
+    User["Visitor Browser"]
+
+    subgraph Assets["Static Web Assets (public/)"]
+        CSS["Custom Stylesheet (public/styles/style.css)"]
+        JS["Client Scripts (public/scripts/script.js, fetch.js)"]
+        Images["Image Assets (public/images/*.png, *.jpg)"]
+        LegacySCSS["Legacy SCSS + Map (public/styles/scss/, style.css.map)"]
+    end
+
+    subgraph LaravelApp["Laravel 13 Application (PHP 8.3+ / public/index.php)"]
+        Router["Web Router (routes/web.php)"]
+        PageCtrl["PageController (home, about, login, loginAttempt)"]
+        ContactCtrl["ContactMessageController (index, store)"]
+        FormReq["StoreContactMessageRequest"]
+        Validator["ContactMessageValidator"]
+        Service["ContactMessageService"]
+        ContactModel["ContactMessage Model"]
+        UserModel["User Model (app/Models/User.php)"]
+        Blade["Blade Templates (layouts/app + pages/*)"]
+        ViteScaffold["Vite + Tailwind Scaffold (resources/css, js, vite.config.js)"]
+    end
+
+    subgraph Storage["Local Persistence"]
+        SQLite[("SQLite (database.sqlite / contact_messages)")]
+        Sessions[("Session Files (storage/framework/sessions)")]
+    end
+
+    subgraph External["External Services"]
+        Ipify(["Ipify JSON API (api.ipify.org)"])
+        DistroSites(["External Distro Sites (8 Linux links)"])
+    end
+
+    User -->|"GET / POST HTTP"| Router
+    Router -->|"GET /, /about, /login + POST /login"| PageCtrl
+    Router -->|"GET /contact, POST /contact"| ContactCtrl
+    ContactCtrl -->|"validates via"| FormReq
+    FormReq -->|"delegates rules and hooks"| Validator
+    ContactCtrl -->|"storeMessage / getLatestMessages / findSubmittedMessage"| Service
+    Service -->|"Eloquent queries"| ContactModel
+    ContactModel -->|"SQLite PDO"| SQLite
+    PageCtrl -->|"renders"| Blade
+    ContactCtrl -->|"renders"| Blade
+    PageCtrl -->|"flash login_status / errors"| Sessions
+    ContactCtrl -->|"flash status / submitted_message_id"| Sessions
+    Blade -->|"HTML response + asset links"| User
+    User -->|"GET static files"| CSS
+    User -->|"GET static files"| JS
+    User -->|"GET static files"| Images
+    JS -->|"fetch GET ?format=json"| Ipify
+    Blade -.->|"outbound target=_blank links"| DistroSites
+
+    classDef unwired stroke-dasharray: 5 5,stroke:#999,color:#999;
+    class LegacySCSS,UserModel,ViteScaffold unwired;

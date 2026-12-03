@@ -1,0 +1,32 @@
+sequenceDiagram
+    actor User
+    participant DOM as "home.blade.php Controls"
+    participant Script as "public/scripts/script.js"
+    participant MainEl as "article.Main DOM Node"
+    participant Head as "document.head"
+
+    alt Click red text button
+        User->>DOM: click button
+        DOM->>Script: onclick changeTextColor('red')
+        Script->>MainEl: set style.color, --text-primary, --text-secondary = 'red'
+    else Select font size (16px, 18px, or 20px)
+        User->>DOM: change select#font-size-selector
+        DOM->>Script: onchange changeFontSize()
+        Script->>DOM: read #font-size-selector.value
+        Script->>MainEl: set style.fontSize = value
+    else Drag range slider (300 to 800)
+        User->>DOM: change input#width-slider
+        DOM->>Script: onchange changeWidth()
+        Script->>DOM: read #width-slider.value + 'px'
+        Script->>MainEl: set style.width = width
+    else Click background toggle button
+        User->>DOM: click toggle button
+        DOM->>Script: onclick toggleBackgroundColor()
+        Script->>MainEl: check style.backgroundColor === 'lightgray'
+        Script->>MainEl: set '' or 'lightgray'
+    else Type into custom CSS input
+        User->>DOM: type in input#custom-css
+        DOM->>Script: oninput applyCustomCSS()
+        Script->>DOM: read #custom-css.value
+        Script->>Head: reuse or create style#user-custom-style and set textContent
+    end

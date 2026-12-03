@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor User
+    participant Browser
+    participant Router as "routes/web.php"
+    participant Controller as "PageController"
+    participant Session as "Laravel Session"
+    participant View as "pages/login.blade.php"
+
+    User->>Router: GET /login
+    Router->>Controller: PageController::login()
+    Controller-->>View: render login form + CSRF token
+    User->>Router: POST /login (email, password, _token)
+    Router->>Controller: PageController::loginAttempt(request)
+    alt Validation passes (email, password min 6)
+        Controller->>Session: flash login_status demo message
+        Controller-->>Browser: 302 redirect to route('login')
+        Browser->>Router: GET /login
+        Router->>Controller: PageController::login()
+        Controller-->>View: render .status-banner with login_status
+    else Validation fails or missing CSRF
+        Controller-->>Browser: 302 redirect back with errors + old email (or 419)
+        Browser->>View: render @error messages under inputs
+    end

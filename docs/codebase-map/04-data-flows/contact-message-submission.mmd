@@ -1,0 +1,35 @@
+sequenceDiagram
+    actor User
+    participant Browser
+    participant Router as "routes/web.php"
+    participant FormReq as "StoreContactMessageRequest"
+    participant Validator as "ContactMessageValidator"
+    participant Controller as "ContactMessageController"
+    participant Service as "ContactMessageService"
+    participant SQLite as "SQLite (contact_messages)"
+    participant Session as "Laravel Session"
+    participant View as "pages/contact.blade.php"
+
+    User->>Router: GET /contact
+    Router->>Controller: ContactMessageController::index(request)
+    Controller->>Session: read flashed submitted_message_id
+    Controller->>Service: findSubmittedMessage(id) and getLatestMessages(10)
+    Service->>SQLite: SELECT by id + SELECT latest('id') LIMIT 10
+    Controller-->>View: render #contact-form + #latest-messages-list
+    User->>Router: POST /contact (name, email, favorite_distro, message, _token)
+    Router->>FormReq: prepareForValidation() trims string fields
+    FormReq->>Validator: rules() + attachAfterHooks() (>= 3 distinct letters)
+    alt Validation fails
+        Validator-->>Browser: 302 redirect back with @error bag + old() inputs
+    else Validation passes
+        Router->>Controller: ContactMessageController::store(request)
+        Controller->>Service: storeMessage(validated, request->ip())
+        Service->>SQLite: INSERT INTO contact_messages
+        SQLite-->>Service: persisted ContactMessage (id)
+        Controller->>Session: flash submitted_message_id and status
+        Controller-->>Browser: 302 redirect to route('contact.index')
+        Browser->>Router: GET /contact (PRG)
+        Router->>Controller: ContactMessageController::index(request)
+        Controller->>Service: findSubmittedMessage(id) + getLatestMessages(10)
+        Controller-->>View: render .status-banner, #submitted-result, 10 .latest-message-item
+    end

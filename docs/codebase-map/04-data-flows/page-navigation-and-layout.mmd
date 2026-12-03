@@ -1,0 +1,25 @@
+flowchart TD
+    NavClick["User requests route (/, /about, /contact, /login)"]
+    Router["routes/web.php dispatches controller"]
+    Controller["PageController or ContactMessageController"]
+    Layout["layouts/app.blade.php + page view"]
+    LoadCSS["Browser loads public/styles/style.css"]
+    LoadJS["Browser loads public/scripts/script.js at body end"]
+    DOMReady["DOMContentLoaded wires .burger-menu"]
+    MediaCheck{"Viewport width <= 768px?"}
+    DesktopView["Desktop layout (inline .nav-links, burger hidden)"]
+    MobileView["Mobile layout (.nav-links hidden, .burger-menu visible)"]
+    BurgerClick["User clicks .burger-menu"]
+    ToggleOpen["Toggle .navbar.open + update aria-expanded and aria-label"]
+
+    NavClick --> Router
+    Router --> Controller
+    Controller --> Layout
+    Layout --> LoadCSS
+    Layout --> LoadJS
+    LoadJS --> DOMReady
+    LoadCSS --> MediaCheck
+    MediaCheck -->|"No"| DesktopView
+    MediaCheck -->|"Yes"| MobileView
+    DOMReady --> BurgerClick
+    BurgerClick --> ToggleOpen

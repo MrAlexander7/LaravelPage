@@ -1,0 +1,105 @@
+flowchart LR
+    subgraph Entry["Entry and Routing"]
+        PublicIdx["public/index.php"]
+        BootApp["bootstrap/app.php"]
+        BootProv["bootstrap/providers.php"]
+        WebRoutes["routes/web.php"]
+        ConsoleRoutes["routes/console.php"]
+    end
+
+    subgraph ControllersReq["app/Http/"]
+        PageCtrl["Controllers/PageController.php"]
+        ContactCtrl["Controllers/ContactMessageController.php"]
+        BaseCtrl["Controllers/Controller.php"]
+        StoreReq["Requests/StoreContactMessageRequest.php"]
+    end
+
+    subgraph Domain["app/Validators, Services, Models"]
+        Validator["Validators/ContactMessageValidator.php"]
+        Service["Services/ContactMessageService.php"]
+        ContactModel["Models/ContactMessage.php"]
+        UserModel["Models/User.php"]
+        AppProv["Providers/AppServiceProvider.php"]
+    end
+
+    subgraph Views["resources/views/"]
+        Layout["layouts/app.blade.php"]
+        HomeView["pages/home.blade.php"]
+        AboutView["pages/about.blade.php"]
+        ContactView["pages/contact.blade.php"]
+        LoginView["pages/login.blade.php"]
+    end
+
+    subgraph DatabaseDir["database/"]
+        MsgMigration["migrations/2026_11_30_000001_create_contact_messages_table.php"]
+        UsersMigration["migrations/0001_01_01_000000_create_users_table.php"]
+        Seeder["seeders/DatabaseSeeder.php"]
+        UserFactory["factories/UserFactory.php"]
+        SQLiteDB[("database.sqlite")]
+    end
+
+    subgraph PublicAssets["public/ Active Assets"]
+        StyleCSS["styles/style.css"]
+        ScriptJS["scripts/script.js"]
+        FetchJS["scripts/fetch.js"]
+        Images["images/banner.png, OIP*.jpg, distro logos"]
+    end
+
+    subgraph UnusedAssets["Legacy and Unused Scaffold"]
+        LegacySCSS["public/styles/scss/* + style.css.map"]
+        ViteCfg["vite.config.js + package.json"]
+        AppCSS["resources/css/app.css"]
+        AppJS["resources/js/app.js"]
+    end
+
+    subgraph External["External"]
+        Ipify(["api.ipify.org"])
+        DistroSites(["8 Distro URLs"])
+    end
+
+    PublicIdx --> BootApp
+    BootApp --> WebRoutes
+    BootApp --> ConsoleRoutes
+    BootProv --> AppProv
+
+    WebRoutes --> PageCtrl
+    WebRoutes --> ContactCtrl
+    PageCtrl --> BaseCtrl
+    ContactCtrl --> BaseCtrl
+
+    ContactCtrl --> StoreReq
+    ContactCtrl --> Service
+    ContactCtrl --> Validator
+    StoreReq --> Validator
+    Service --> ContactModel
+    ContactModel --> SQLiteDB
+
+    PageCtrl --> HomeView
+    PageCtrl --> AboutView
+    PageCtrl --> LoginView
+    ContactCtrl --> ContactView
+
+    HomeView --> Layout
+    AboutView --> Layout
+    ContactView --> Layout
+    LoginView --> Layout
+
+    Layout --> StyleCSS
+    Layout --> ScriptJS
+    Layout --> Images
+    HomeView --> FetchJS
+    HomeView --> Images
+    HomeView -.-> DistroSites
+    FetchJS --> Ipify
+
+    Seeder --> ContactModel
+    Seeder --> UserModel
+    Seeder --> UserFactory
+    MsgMigration --> SQLiteDB
+    UsersMigration --> SQLiteDB
+
+    ViteCfg --> AppCSS
+    ViteCfg --> AppJS
+
+    classDef unwired stroke-dasharray: 5 5,stroke:#999,color:#999;
+    class LegacySCSS,ViteCfg,AppCSS,AppJS,UserModel,UserFactory unwired;

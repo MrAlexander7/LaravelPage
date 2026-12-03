@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor User
+    participant Controller as "PageController::home"
+    participant HomeView as "pages/home.blade.php"
+    participant FetchJS as "public/scripts/fetch.js"
+    participant Ipify as "https://api.ipify.org/?format=json"
+    participant DOM as "p#ip-display"
+
+    User->>Controller: GET /
+    Controller->>HomeView: pass clientIp = request->ip() ?? '127.0.0.1'
+    HomeView-->>User: render #ip-display fallback + push fetch.js
+    Note over DOM: Initial text: "Ваша IP-адреса: {clientIp}"
+    FetchJS->>FetchJS: DOMContentLoaded -> check #ip-display exists
+    FetchJS->>Ipify: fetch GET ?format=json
+    alt HTTP 2xx and JSON contains data.ip
+        Ipify-->>FetchJS: 200 OK JSON {ip}
+        FetchJS->>DOM: set textContent = "Ваша IP-адреса: " + data.ip
+    else HTTP non-2xx, network error, or missing data.ip
+        Ipify-->>FetchJS: error response or rejected promise
+        FetchJS->>FetchJS: console.warn(...) and leave fallback intact
+        Note over DOM: Server-rendered clientIp remains visible
+    end
